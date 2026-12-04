@@ -50,9 +50,9 @@ status: ## Sync- und Health-Status aller Argo-CD-Applications
 
 .PHONY: passwords
 passwords: ## Admin-Passwörter von Argo CD und Jenkins anzeigen
-	@printf "Argo CD  https://argocd.localhost   admin / "
+	@printf "Argo CD  admin / "
 	@$(KUBECTL) -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
-	@printf "Jenkins  https://jenkins.localhost  admin / "
+	@printf "Jenkins  admin / "
 	@$(KUBECTL) -n jenkins get secret jenkins-admin -o jsonpath='{.data.jenkins-admin-password}' | base64 -d; echo
 
 .PHONY: validate

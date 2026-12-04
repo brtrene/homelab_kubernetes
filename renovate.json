@@ -3,7 +3,6 @@
   "extends": ["config:recommended"],
   "timezone": "Europe/Berlin",
   "argocd": {
-    "description": "Helm-Chart-Versionen in den Argo-CD-Applications",
     "managerFilePatterns": ["/^apps/.+/application\\.yaml$/"]
   },
   "customManagers": [
