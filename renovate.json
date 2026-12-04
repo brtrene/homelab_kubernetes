@@ -1,0 +1,33 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended"],
+  "timezone": "Europe/Berlin",
+  "argocd": {
+    "description": "Helm-Chart-Versionen in den Argo-CD-Applications",
+    "managerFilePatterns": ["/^apps/.+/application\\.yaml$/"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "k3s-Version des lokalen k3d-Clusters",
+      "managerFilePatterns": ["/^k3d/cluster\\.yaml$/"],
+      "matchStrings": ["image:\\s*(?<depName>rancher/k3s):(?<currentValue>v\\S+)"],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)-k3s(?<build>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Zusätzliche Jenkins-Plugins im Format name:version",
+      "managerFilePatterns": ["/^apps/jenkins/values\\.yaml$/"],
+      "matchStrings": ["-\\s+\"?(?<depName>[a-z0-9][a-z0-9-]*):(?<currentValue>\\d[^\\s\"]*)\"?"],
+      "datasourceTemplate": "jenkins-plugins"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Plugin-Updates in einem gemeinsamen PR bündeln",
+      "matchDatasources": ["jenkins-plugins"],
+      "groupName": "Jenkins-Plugins"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# Argo CD im Cluster "local" – Ingress-Hostname wird aus global.domain abgeleitet.
+global:
+  domain: argocd.localhost

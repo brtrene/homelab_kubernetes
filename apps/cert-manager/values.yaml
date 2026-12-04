@@ -1,0 +1,13 @@
+# Alle Optionen: helm show values jetstack/cert-manager
+crds:
+  # CRDs (Certificate, ClusterIssuer, ...) mit dem Chart installieren ...
+  enabled: true
+  # ... aber beim Löschen des Charts behalten, sonst wären alle Zertifikate weg.
+  keep: true
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

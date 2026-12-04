@@ -1,0 +1,17 @@
+# Basis aller Cluster: eine Argo-CD-Application pro Komponente.
+# Cluster-spezifisches (Hostnamen, Secrets, Ressourcen) kommt aus clusters/<name>/.
+#
+# Reihenfolge beim ersten Aufsetzen (argocd.argoproj.io/sync-wave in den Applications):
+#   -3  sealed-secrets, cert-manager   (bringen CRDs mit, die andere brauchen)
+#   -2  cert-manager-issuers           (lokale CA, braucht cert-manager)
+#   -1  traefik                        (Reverse-Proxy, braucht Zertifikat fürs Dashboard)
+#    0  argocd, jenkins                (brauchen Ingress + TLS)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - sealed-secrets/application.yaml
+  - cert-manager/application.yaml
+  - cert-manager-issuers/application.yaml
+  - traefik/application.yaml
+  - argocd/application.yaml
+  - jenkins/application.yaml

@@ -1,0 +1,8 @@
+# Stellt selbstsignierte Zertifikate aus – wird nur einmal gebraucht,
+# um die Root-CA (root-ca.yaml) zu erzeugen.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: selfsigned
+spec:
+  selfSigned: {}

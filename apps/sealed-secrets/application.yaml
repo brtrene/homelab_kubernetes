@@ -1,0 +1,40 @@
+# Sealed Secrets: entschlüsselt SealedSecret-Ressourcen aus Git zu normalen Kubernetes-Secrets.
+# Nur dieser Controller kennt den privaten Schlüssel – verschlüsselte Secrets dürfen daher ins öffentliche Repo.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: sealed-secrets
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-3"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    # kube-system + Name "sealed-secrets-controller" sind die Defaults der kubeseal-CLI
+    namespace: kube-system
+  sources:
+    - repoURL: https://bitnami.github.io/sealed-secrets
+      chart: sealed-secrets
+      targetRevision: 2.22.0
+      helm:
+        releaseName: sealed-secrets
+        valueFiles:
+          - $values/apps/sealed-secrets/values.yaml
+    - repoURL: https://github.com/brtrene/homelab_kubernetes.git
+      targetRevision: main
+      ref: values
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m

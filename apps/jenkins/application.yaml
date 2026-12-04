@@ -1,0 +1,42 @@
+# Jenkins über das offizielle Helm-Chart, konfiguriert per Configuration as Code (JCasC).
+# Builds laufen nicht im Controller, sondern in kurzlebigen Agent-Pods (Kubernetes-Plugin).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: jenkins
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: jenkins
+  sources:
+    - repoURL: https://charts.jenkins.io
+      chart: jenkins
+      targetRevision: 5.14.8
+      helm:
+        releaseName: jenkins
+        valueFiles:
+          - $values/apps/jenkins/values.yaml
+          # + clusters/<name>/values/jenkins.yaml (per Patch in clusters/<name>/kustomization.yaml)
+    - repoURL: https://github.com/brtrene/homelab_kubernetes.git
+      targetRevision: main
+      ref: values
+    # + clusters/<name>/secrets/jenkins (SealedSecret mit Admin-Login, per Patch)
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m

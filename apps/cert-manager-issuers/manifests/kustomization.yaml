@@ -1,0 +1,10 @@
+# Kette: selbstsignierter Issuer -> Root-CA-Zertifikat -> CA-Issuer "homelab-ca".
+# Ingresses verwenden "cert-manager.io/cluster-issuer: homelab-ca".
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Kein "namespace:" hier – ClusterIssuer sind cluster-weit. Das Certificate landet über
+# den Ziel-Namespace der Application (cert-manager) am richtigen Ort.
+resources:
+  - selfsigned-issuer.yaml
+  - root-ca.yaml
+  - ca-issuer.yaml
