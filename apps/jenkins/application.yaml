@@ -24,7 +24,7 @@ spec:
           - $values/apps/jenkins/values.yaml
           # + clusters/<name>/values/jenkins.yaml (per Patch in clusters/<name>/kustomization.yaml)
     - repoURL: https://github.com/brtrene/homelab_kubernetes.git
-      targetRevision: feature/jenkins-argocd
+      targetRevision: main
       ref: values
     # + clusters/<name>/secrets/jenkins (SealedSecret mit Admin-Login, per Patch)
   syncPolicy:

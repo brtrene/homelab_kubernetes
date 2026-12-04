@@ -24,7 +24,7 @@ spec:
           - $values/apps/traefik/values.yaml
           # + clusters/<name>/values/traefik.yaml (per Patch in clusters/<name>/kustomization.yaml)
     - repoURL: https://github.com/brtrene/homelab_kubernetes.git
-      targetRevision: feature/jenkins-argocd
+      targetRevision: main
       ref: values
   syncPolicy:
     automated:

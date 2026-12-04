@@ -24,7 +24,7 @@ spec:
         valueFiles:
           - $values/apps/sealed-secrets/values.yaml
     - repoURL: https://github.com/brtrene/homelab_kubernetes.git
-      targetRevision: feature/jenkins-argocd
+      targetRevision: main
       ref: values
   syncPolicy:
     automated:
