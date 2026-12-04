@@ -37,5 +37,5 @@ patches:
         path: /spec/sources/-
         value:
           repoURL: https://github.com/brtrene/homelab_kubernetes.git
-          targetRevision: main
+          targetRevision: feature/jenkins-argocd
           path: clusters/local/secrets/jenkins

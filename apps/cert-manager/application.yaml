@@ -23,7 +23,7 @@ spec:
         valueFiles:
           - $values/apps/cert-manager/values.yaml
     - repoURL: https://github.com/brtrene/homelab_kubernetes.git
-      targetRevision: main
+      targetRevision: feature/jenkins-argocd
       ref: values
   syncPolicy:
     automated:

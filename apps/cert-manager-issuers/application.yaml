@@ -17,7 +17,7 @@ spec:
     namespace: cert-manager
   source:
     repoURL: https://github.com/brtrene/homelab_kubernetes.git
-    targetRevision: main
+    targetRevision: feature/jenkins-argocd
     path: apps/cert-manager-issuers/manifests
   syncPolicy:
     automated:

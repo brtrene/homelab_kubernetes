@@ -25,7 +25,7 @@ spec:
           - $values/apps/argocd/values.yaml
           # + clusters/<name>/values/argocd.yaml (per Patch in clusters/<name>/kustomization.yaml)
     - repoURL: https://github.com/brtrene/homelab_kubernetes.git
-      targetRevision: main
+      targetRevision: feature/jenkins-argocd
       ref: values
   syncPolicy:
     automated:
