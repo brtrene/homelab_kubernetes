@@ -1,0 +1,70 @@
+# Alle Optionen: helm show values jenkins/jenkins
+# Hostname und TLS: clusters/<name>/values/jenkins.yaml
+
+controller:
+  image:
+    # Der Image-Tag ist über die Chart-Version fest gepinnt, ständiges Neuladen ist unnötig.
+    pullPolicy: IfNotPresent
+
+  # Admin-Login kommt aus dem Secret "jenkins-admin", das Sealed Secrets aus
+  # clusters/<name>/secrets/jenkins/ erzeugt (anlegen mit "make jenkins-admin-secret").
+  admin:
+    createSecret: false
+    existingSecret: jenkins-admin
+
+  # Plugins: Das Chart bringt eine gepinnte Grundausstattung mit (kubernetes,
+  # workflow-aggregator, git, configuration-as-code) – sie wird mit jedem Chart-Update aktualisiert.
+  # Eigene Plugins hier im Format "name:version" ergänzen (Renovate hält sie aktuell).
+  additionalPlugins: []
+  # Bei jedem Start genau die deklarierten Plugins installieren (Git ist die Wahrheit,
+  # nicht der Zustand auf der Festplatte).
+  overwritePlugins: true
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 768Mi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    pathType: Prefix
+    path: /
+    annotations:
+      cert-manager.io/cluster-issuer: homelab-ca
+
+  # Configuration as Code: alles, was man sonst in "Jenkins verwalten" klickt.
+  # Das Chart erzeugt bereits Security-Realm (admin-User), Berechtigungen und die
+  # Kubernetes-Cloud für die Agent-Pods. Hier kommen eigene Ergänzungen dazu.
+  # Änderungen werden ohne Neustart übernommen (Sidecar "config-reload").
+  JCasC:
+    configScripts:
+      welcome-message: |
+        jenkins:
+          systemMessage: >-
+            Homelab-Jenkins – verwaltet per GitOps (Argo CD) und Configuration as Code.
+            Änderungen bitte im Git-Repo vornehmen, nicht hier in der Oberfläche.
+
+# Build-Agents: Für jeden Build startet ein eigener Pod und wird danach wieder gelöscht.
+# Im Pipeline-Job mit "agent { label 'jenkins-agent' }" bzw. "node('jenkins-agent')" verwenden.
+agent:
+  enabled: true
+  # Label der Standard-Pod-Vorlage = "<Release-Name>-<componentName>" -> "jenkins-agent"
+  componentName: agent
+  # Höchstens so viele Agent-Pods gleichzeitig – schützt kleine Maschinen wie einen Pi.
+  containerCap: 3
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: "1"
+      memory: 768Mi
+
+persistence:
+  enabled: true
+  # k3s bringt den "local-path"-Provisioner mit: Daten liegen auf der Festplatte des Knotens.
+  size: 8Gi

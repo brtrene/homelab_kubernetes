@@ -1,0 +1,34 @@
+# Alle Optionen: helm show values traefik/traefik
+# Hostnamen und Zertifikat fürs Dashboard: clusters/<name>/values/traefik.yaml
+
+# Traefik ist der Standard-Ingress-Controller (IngressClass "traefik").
+ingressClass:
+  enabled: true
+  isDefaultClass: true
+
+ports:
+  # Port 80: alles per Redirect auf HTTPS umleiten
+  web:
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+
+# Dashboard über HTTPS erreichbar machen (Traefik-eigene IngressRoute).
+# Hinweis: Das Dashboard ist nur lesend, hat aber keinen Login –
+# so nur im Heimnetz betreiben, niemals ins Internet freigeben.
+ingressRoute:
+  dashboard:
+    enabled: true
+    entryPoints: [websecure]
+    tls:
+      secretName: traefik-dashboard-tls
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

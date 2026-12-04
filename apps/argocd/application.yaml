@@ -1,0 +1,41 @@
+# Argo CD verwaltet sich selbst: "make bootstrap" installiert es einmalig per Helm
+# mit genau diesen Werten, danach übernimmt diese Application und hält es aktuell.
+# Chart-Version hier ändern = Argo CD aktualisiert sich selbst.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argocd
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+  # Bewusst KEIN resources-finalizer: Löschen dieser Application soll Argo CD nicht selbst abreißen.
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  sources:
+    - repoURL: https://argoproj.github.io/argo-helm
+      chart: argo-cd
+      targetRevision: 10.20.4
+      helm:
+        # Muss zum Release-Namen aus "make bootstrap" passen, damit Argo CD die Ressourcen übernimmt.
+        releaseName: argocd
+        valueFiles:
+          - $values/apps/argocd/values.yaml
+          # + clusters/<name>/values/argocd.yaml (per Patch in clusters/<name>/kustomization.yaml)
+    - repoURL: https://github.com/brtrene/homelab_kubernetes.git
+      targetRevision: main
+      ref: values
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m

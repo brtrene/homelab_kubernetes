@@ -1,0 +1,9 @@
+# Jenkins im Cluster "local". Die Jenkins-URL (https://jenkins.localhost/) leitet
+# das Chart automatisch aus Hostname + TLS ab.
+controller:
+  ingress:
+    hostName: jenkins.localhost
+    tls:
+      - secretName: jenkins-tls
+        hosts:
+          - jenkins.localhost

@@ -1,0 +1,20 @@
+# Traefik im Cluster "local"
+ingressRoute:
+  dashboard:
+    matchRule: Host(`traefik.localhost`)
+
+# Die Dashboard-Route ist eine Traefik-IngressRoute (kein normales Ingress),
+# deshalb das Zertifikat hier explizit bei cert-manager bestellen.
+extraObjects:
+  - apiVersion: cert-manager.io/v1
+    kind: Certificate
+    metadata:
+      name: traefik-dashboard
+    spec:
+      secretName: traefik-dashboard-tls
+      dnsNames:
+        - traefik.localhost
+      issuerRef:
+        group: cert-manager.io
+        kind: ClusterIssuer
+        name: homelab-ca

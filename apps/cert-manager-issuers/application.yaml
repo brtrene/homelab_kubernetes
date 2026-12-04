@@ -1,0 +1,33 @@
+# Eigene lokale Zertifizierungsstelle (CA) für das Homelab.
+# Eigene Application statt Teil von cert-manager, weil diese Ressourcen die CRDs
+# von cert-manager brauchen – die Sync-Wave sorgt für die richtige Reihenfolge.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cert-manager-issuers
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cert-manager
+  source:
+    repoURL: https://github.com/brtrene/homelab_kubernetes.git
+    targetRevision: main
+    path: apps/cert-manager-issuers/manifests
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m

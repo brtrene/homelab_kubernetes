@@ -1,0 +1,41 @@
+# Cluster "local": k3d auf dem Mac, Hostnamen *.localhost.
+#
+# Nimmt alle Applications aus apps/ und hängt per Patch die cluster-spezifischen
+# Werte an (Hostnamen, Secrets). Für einen neuen Cluster (z.B. den Pi) diesen Ordner
+# kopieren und nur hier bzw. in values/ und secrets/ anpassen – siehe README.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - root.yaml
+  - ../../apps
+
+patches:
+  - target:
+      kind: Application
+      name: argocd
+    patch: |-
+      - op: add
+        path: /spec/sources/0/helm/valueFiles/-
+        value: $values/clusters/local/values/argocd.yaml
+
+  - target:
+      kind: Application
+      name: traefik
+    patch: |-
+      - op: add
+        path: /spec/sources/0/helm/valueFiles/-
+        value: $values/clusters/local/values/traefik.yaml
+
+  - target:
+      kind: Application
+      name: jenkins
+    patch: |-
+      - op: add
+        path: /spec/sources/0/helm/valueFiles/-
+        value: $values/clusters/local/values/jenkins.yaml
+      - op: add
+        path: /spec/sources/-
+        value:
+          repoURL: https://github.com/brtrene/homelab_kubernetes.git
+          targetRevision: main
+          path: clusters/local/secrets/jenkins

@@ -1,0 +1,27 @@
+# k3d-Cluster für den Mac: k3s (dieselbe Distribution wie später auf dem Pi) läuft in Docker-Containern.
+# Anlegen: make cluster   |   Löschen: make down
+apiVersion: k3d.io/v1alpha5
+kind: Simple
+metadata:
+  name: homelab
+# Ein einzelner Knoten – entspricht einem einzelnen Raspberry Pi.
+servers: 1
+agents: 0
+# Feste k3s-Version, damit der Cluster reproduzierbar ist (Renovate schlägt Updates vor).
+image: rancher/k3s:v1.36.4-k3s1
+ports:
+  # Port 80/443 des Macs -> k3d-Loadbalancer -> Traefik im Cluster
+  - port: 80:80
+    nodeFilters: [loadbalancer]
+  - port: 443:443
+    nodeFilters: [loadbalancer]
+options:
+  k3s:
+    extraArgs:
+      # Das mitgelieferte Traefik abschalten – wir installieren Traefik selbst über Argo CD,
+      # damit Version und Konfiguration im Git-Repo liegen (gleich auf Mac und Pi).
+      - arg: --disable=traefik
+        nodeFilters: [server:*]
+  kubeconfig:
+    updateDefaultKubeconfig: true
+    switchCurrentContext: true

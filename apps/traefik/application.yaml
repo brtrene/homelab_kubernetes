@@ -1,0 +1,41 @@
+# Traefik: der Reverse-Proxy bzw. Ingress-Controller. Nimmt alle Anfragen auf Port 80/443 an,
+# terminiert TLS und leitet anhand des Hostnamens an den richtigen Service weiter.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+  sources:
+    - repoURL: https://traefik.github.io/charts
+      chart: traefik
+      targetRevision: 43.0.1
+      helm:
+        releaseName: traefik
+        valueFiles:
+          - $values/apps/traefik/values.yaml
+          # + clusters/<name>/values/traefik.yaml (per Patch in clusters/<name>/kustomization.yaml)
+    - repoURL: https://github.com/brtrene/homelab_kubernetes.git
+      targetRevision: main
+      ref: values
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ServerSideApply=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 5m

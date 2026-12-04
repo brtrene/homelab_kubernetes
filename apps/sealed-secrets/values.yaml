@@ -1,0 +1,10 @@
+# Alle Optionen: helm show values sealed-secrets/sealed-secrets
+# Fester Name, damit kubeseal den Controller ohne zusätzliche Flags findet.
+fullnameOverride: sealed-secrets-controller
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi

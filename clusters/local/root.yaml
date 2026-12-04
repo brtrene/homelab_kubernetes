@@ -1,0 +1,21 @@
+# Die "Root"-Application (App-of-Apps): zeigt auf clusters/local/ und erzeugt daraus
+# alle anderen Applications. Einmalig per "make bootstrap" angelegt, danach verwaltet
+# sie sich selbst mit (sie steht ja auch in kustomization.yaml).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  source:
+    repoURL: https://github.com/brtrene/homelab_kubernetes.git
+    targetRevision: main
+    path: clusters/local
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

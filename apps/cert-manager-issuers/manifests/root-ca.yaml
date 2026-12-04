@@ -1,0 +1,20 @@
+# Die Root-CA des Homelabs. Der private Schlüssel liegt nur im Secret "homelab-root-ca"
+# im Cluster (und in deinem lokalen Backup, siehe "make backup-keys").
+# Damit der Browser den Zertifikaten vertraut: "make trust-ca".
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: homelab-root-ca
+spec:
+  isCA: true
+  commonName: Homelab Root CA
+  secretName: homelab-root-ca
+  # 10 Jahre – sonst müsstest du der CA regelmäßig neu vertrauen
+  duration: 87600h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    group: cert-manager.io
+    kind: ClusterIssuer
+    name: selfsigned
